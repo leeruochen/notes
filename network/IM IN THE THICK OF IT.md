@@ -65,6 +65,7 @@ no dhcpd enable <nameif>, to remove the dhcp
 in firewall
 dhcprelay server <dhcp ip> outside
 dhcprelay enable inside
+	this places the helper-address on the inside interface
 dhcprelay timeout 60
 ```
 
@@ -73,6 +74,7 @@ dhcprelay timeout 60
 ```
 in config t of switch connected to end users
 ADD ON TO "PREVENT DHCP STARVATION", arp poisoning does not need port-security however, so if they ask for arp inspection only, in dhcp env, just add on.
+ip arp inspection vlan <10,20,30,etc.>
 int g1/0/1
 	ip arp inspection limit rate 15
 int g1/0/2 (link towards the dhcp server)
@@ -108,7 +110,9 @@ int g1/0/2, facing dhcp server
 in non dhcp environment
 ```
 we need to bind the mac and ip address and vlan to the interface
-ip source binding <mac> <vlan> <ip add> interface <g1/0/2>
+ip source binding <mac> vlan <vlan number> <ip add> interface <g1/0/2>
+
+ports still require ip verify source mac-check
 ```
 **they ask for ip address spoofing, but the end user like a server is connected to a firewall instead, we cant do ipsg here, instead, we use ACL**
 ```
@@ -200,7 +204,6 @@ ip name-server 8.8.8.8, needed to resolve external ntp source
 ntp server 0.sg.pool.ntp.org
 ntp authentication-key 1 md5 PASSWORD
 ntp trusted-key 1
-ntp authenticate
 access-list 10 permit <ntp-ip>
 	use show ntp associations, to get ip address of 0.sg.pool.ntp.org
 	or use show run | include ntp server
